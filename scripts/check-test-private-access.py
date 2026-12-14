@@ -21,6 +21,7 @@ flags, in every file under ``tests/``:
 
 A name the test file defines itself, as a function, class, variable or an
 attribute it sets on ``self`` or ``cls``, belongs to the test and isn't flagged.
+``conftest.py`` files are test setup rather than tests, and aren't checked.
 
 Existing accesses are listed in ``scripts/test-private-access-baseline.txt``, as
 a count per file and name. The check fails when a file uses a private name more
@@ -130,6 +131,8 @@ def scan() -> dict[str, list[tuple[int, str]]]:
     """Every test file's flagged accesses, keyed by its path from the repo root."""
     result = {}
     for path in sorted(TESTS.rglob("*.py")):
+        if path.name == "conftest.py":
+            continue
         with warnings.catch_warnings():
             # A test's own invalid escape sequence isn't this check's concern.
             warnings.simplefilter("ignore", SyntaxWarning)
